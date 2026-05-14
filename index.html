@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Youth Spark KPI Dashboard</title>
+  <style>
+    :root {
+      --bg: #08130b;
+      --panel: rgba(14, 35, 18, 0.94);
+      --panel-soft: rgba(28, 55, 31, 0.72);
+      --card: rgba(18, 45, 22, 0.9);
+      --line: rgba(190, 242, 100, 0.24);
+      --text: #f7fee7;
+      --muted: #b7c9a7;
+      --blue: #22c55e;
+      --green: #eab308;
+      --purple: #84cc16;
+      --orange: #facc15;
+      --red: #fb7185;
+      --yellow: #fef08a;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.22), transparent 28%),
+        radial-gradient(circle at 90% 5%, rgba(234, 179, 8, 0.18), transparent 30%),
+        radial-gradient(circle at 50% 90%, rgba(132, 204, 22, 0.14), transparent 32%),
+        var(--bg);
+    }
+
+    .dashboard {
+      width: min(1440px, 96vw);
+      margin: 0 auto;
+      padding: 24px 0 54px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .title-card,
+    .filter-card,
+    .panel,
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.86));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .title-card {
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-card::after {
+      content: "";
+      position: absolute;
+      width: 310px;
+      height: 310px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.1);
+      right: -140px;
+      top: -150px;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 1.02;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .title-card p {
+      color: var(--muted);
+      max-width: 800px;
+      font-size: 15px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .filter-card {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      align-content: center;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 7px;
+    }
+
+    select,
+    input,
+    button {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--text);
+      padding: 12px 13px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      background: linear-gradient(135deg, #166534, #22c55e, #eab308);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    button.secondary {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid var(--line);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      padding: 18px;
+      min-height: 136px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), transparent 55%);
+      pointer-events: none;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.22);
+      font-size: 19px;
+    }
+
+    .trend-pill {
+      font-size: 12px;
+      color: #fef08a;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.26);
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .kpi-value {
+      font-size: 31px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      padding: 20px;
+      min-height: 360px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title h2 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .panel-title p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mini-legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.blue { background: var(--blue); }
+    .dot.green { background: var(--green); }
+    .dot.purple { background: var(--purple); }
+    .dot.orange { background: var(--orange); }
+    .dot.red { background: var(--red); }
+
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 18px;
+    }
+
+    .program-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      height: 310px;
+    }
+
+    .program-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(30, 41, 59, 0.58);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .program-card h3 {
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .program-card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .progress-ring {
+      width: 96px;
+      height: 96px;
+      margin: 10px auto;
+      position: relative;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    svg {
+      transform: rotate(-90deg);
+    }
+
+    .bar-mini {
+      height: 8px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar-mini span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: 130px repeat(5, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .heat-cell,
+    .heat-label,
+    .heat-head {
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .heat-label {
+      justify-content: flex-start;
+      background: rgba(30, 41, 59, 0.68);
+      color: var(--text);
+    }
+
+    .heat-head {
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.78);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .heat-cell {
+      color: #020617;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .heat-cell:hover {
+      transform: scale(1.04);
+    }
+
+    .stage-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .stage {
+      min-height: 118px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(30, 41, 59, 0.62);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      bottom: -30px;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .stage h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .stage .stage-num {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 3px;
+    }
+
+    .stage p {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .insight-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .insight-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(30, 41, 59, 0.62);
+      padding: 16px;
+    }
+
+    .insight-card strong {
+      color: #bbf7d0;
+    }
+
+    .insight-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(2, 6, 23, 0.38);
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      color: #dcfce7;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    td {
+      color: #e2e8f0;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .pill.good {
+      color: #fef08a;
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .pill.watch {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.13);
+    }
+
+    .pill.risk {
+      color: #fda4af;
+      background: rgba(251, 113, 133, 0.13);
+    }
+
+    .final-note {
+      margin-top: 18px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1180px) {
+      .topbar,
+      .main-grid,
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .program-grid,
+      .stage-flow {
+        grid-template-columns: repeat(2, 1fr);
+        height: auto;
+      }
+    }
+
+    @media (max-width: 740px) {
+      .filter-card,
+      .kpi-grid,
+      .program-grid,
+      .stage-flow {
+        grid-template-columns: 1fr;
+      }
+
+      .heatmap {
+        grid-template-columns: 1fr;
+      }
+
+      .heat-head.blank {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <section class="topbar">
+      <div class="title-card">
+        <div class="eyebrow">Youth Spark Project Associate</div>
+        <h1>Nonprofit Program KPI Dashboard</h1>
+        <p>
+          A Tableau style dashboard that tracks student support, program progress, resource planning,
+          workflow constraints, stakeholder visibility, and reporting accuracy across five nonprofit programs.
+        </p>
+      </div>
+
+      <div class="filter-card">
+        <div>
+          <label for="programFilter">Program</label>
+          <select id="programFilter" onchange="refreshDashboard()">
+            <option value="All">All Programs</option>
+            <option value="Mentorship">Mentorship</option>
+            <option value="College Readiness">College Readiness</option>
+            <option value="Career Workshops">Career Workshops</option>
+            <option value="Tutoring">Tutoring</option>
+            <option value="Community Outreach">Community Outreach</option>
+          </select>
+        </div>
+        <div>
+          <label for="monthFilter">Month</label>
+          <select id="monthFilter" onchange="refreshDashboard()">
+            <option value="All">August to December</option>
+            <option value="August">August</option>
+            <option value="September">September</option>
+            <option value="October">October</option>
+            <option value="November">November</option>
+            <option value="December">December</option>
+          </select>
+        </div>
+        <div>
+          <label for="metricFilter">Trend Metric</label>
+          <select id="metricFilter" onchange="refreshDashboard()">
+            <option value="studentsSupported">Students Supported</option>
+            <option value="completionRate">Completion Rate</option>
+            <option value="reportingAccuracy">Reporting Accuracy</option>
+            <option value="coordinationScore">Coordination Score</option>
+          </select>
+        </div>
+        <div>
+          <label>Actions</label>
+          <button onclick="downloadReport()">Export KPI Report</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-icon">👥</div><span class="trend-pill">+23%</span></div>
+        <div class="kpi-value" id="kpiStudents">0</div>
+        <div class="kpi-label">Students supported</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-icon">📊</div><span class="trend-pill">12</span></div>
+        <div class="kpi-value" id="kpiDashboards">0</div>
+        <div class="kpi-label">Dashboards and reports built</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-icon">⚙️</div><span class="trend-pill">+45%</span></div>
+        <div class="kpi-value" id="kpiCoordination">0%</div>
+        <div class="kpi-label">Coordination efficiency</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-icon">✅</div><span class="trend-pill">+50%</span></div>
+        <div class="kpi-value" id="kpiAccuracy">0%</div>
+        <div class="kpi-label">Update accuracy</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-icon">⏱️</div><span class="trend-pill">-20%</span></div>
+        <div class="kpi-value" id="kpiReportingTime">0%</div>
+        <div class="kpi-label">Reporting time reduction</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>Program Performance Trend</h2>
+            <p>Tracks performance movement across the reporting period using filtered program data.</p>
+          </div>
+          <div class="mini-legend">
+            <span class="legend-item"><span class="dot blue"></span>Selected Metric</span>
+            <span class="legend-item"><span class="dot green"></span>Target</span>
+          </div>
+        </div>
+        <canvas id="trendCanvas" width="980" height="420"></canvas>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>Program Scorecards</h2>
+            <p>Compact program cards with completion rate and status.</p>
+          </div>
+        </div>
+        <div class="program-grid" id="programGrid"></div>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>Workflow Constraint Heatmap</h2>
+            <p>Highlights where operational constraints are strongest by program and workstream.</p>
+          </div>
+        </div>
+        <div class="heatmap" id="heatmap"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>Stakeholder Visibility and Reporting Flow</h2>
+            <p>Shows how raw program data moved into dashboards, sponsor updates, and action plans.</p>
+          </div>
+          <div class="mini-legend">
+            <span class="legend-item"><span class="dot purple"></span>Visibility</span>
+            <span class="legend-item"><span class="dot orange"></span>Decision Support</span>
+          </div>
+        </div>
+        <canvas id="flowCanvas" width="980" height="330"></canvas>
+        <div class="stage-flow">
+          <div class="stage"><h3>Data Intake</h3><div class="stage-num">5</div><p>programs organized into a consistent reporting structure</p></div>
+          <div class="stage"><h3>KPI Build</h3><div class="stage-num">12</div><p>dashboards and recurring reports created for leadership</p></div>
+          <div class="stage"><h3>Constraint Review</h3><div class="stage-num">6</div><p>operational constraints identified through workflow review</p></div>
+          <div class="stage"><h3>Stakeholder Updates</h3><div class="stage-num">8</div><p>sponsors and operations leaders supported with clearer updates</p></div>
+          <div class="stage"><h3>Action Planning</h3><div class="stage-num">5</div><p>workstreams standardized for better documentation and follow up</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>KPI Detail Table</h2>
+            <p>Searchable program data table for dashboard validation and stakeholder reporting.</p>
+          </div>
+        </div>
+        <div class="filter-card" style="grid-template-columns: 1.4fr 0.8fr 0.8fr; padding: 0; background: transparent; border: 0; box-shadow: none; margin-bottom: 14px;">
+          <div>
+            <label for="searchBox">Search</label>
+            <input id="searchBox" type="text" placeholder="Search program, month, owner, status..." oninput="renderTable()" />
+          </div>
+          <div>
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter" onchange="renderTable()">
+              <option value="All">All Statuses</option>
+              <option value="Good">Good</option>
+              <option value="Watch">Watch</option>
+              <option value="Risk">Risk</option>
+            </select>
+          </div>
+          <div>
+            <label>Reset</label>
+            <button class="secondary" onclick="resetFilters()">Clear Filters</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Program</th>
+                <th>Owner</th>
+                <th>Students</th>
+                <th>Completion</th>
+                <th>Attendance</th>
+                <th>Reporting Accuracy</th>
+                <th>Constraint</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="kpiTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>Executive Insights</h2>
+            <p>Auto generated business style summary from the dashboard data.</p>
+          </div>
+        </div>
+        <div class="insight-stack" id="insightStack"></div>
+      </div>
+    </section>
+
+    <div class="final-note">
+      Single file HTML, CSS, and JavaScript dashboard built to look like a polished Tableau style operations dashboard for Youth Spark.
+    </div>
+  </main>
+
+  <script>
+    const programs = ['Mentorship', 'College Readiness', 'Career Workshops', 'Tutoring', 'Community Outreach'];
+    const months = ['August', 'September', 'October', 'November', 'December'];
+    const owners = {
+      'Mentorship': 'Program Lead A',
+      'College Readiness': 'Program Lead B',
+      'Career Workshops': 'Program Lead C',
+      'Tutoring': 'Program Lead D',
+      'Community Outreach': 'Program Lead E'
+    };
+
+    const records = [
+      ['August', 'Mentorship', 72, 68, 75, 70, 82, 'Mentor scheduling gaps'],
+      ['August', 'College Readiness', 86, 72, 79, 73, 85, 'Incomplete college checklist updates'],
+      ['August', 'Career Workshops', 64, 61, 70, 69, 78, 'Low volunteer coverage'],
+      ['August', 'Tutoring', 93, 66, 74, 68, 80, 'Session tracking inconsistency'],
+      ['August', 'Community Outreach', 58, 59, 69, 65, 76, 'Event follow up delays'],
+
+      ['September', 'Mentorship', 81, 74, 80, 77, 86, 'Mentor scheduling gaps'],
+      ['September', 'College Readiness', 93, 78, 83, 79, 89, 'Checklist standardization needed'],
+      ['September', 'Career Workshops', 73, 69, 76, 75, 82, 'Workshop sign in quality'],
+      ['September', 'Tutoring', 101, 72, 79, 76, 84, 'Session tracking inconsistency'],
+      ['September', 'Community Outreach', 67, 66, 74, 72, 81, 'Partner update timing'],
+
+      ['October', 'Mentorship', 92, 81, 85, 83, 90, 'Follow up documentation'],
+      ['October', 'College Readiness', 104, 84, 88, 85, 92, 'Application milestone tracking'],
+      ['October', 'Career Workshops', 82, 76, 82, 80, 87, 'Speaker availability'],
+      ['October', 'Tutoring', 113, 78, 84, 81, 88, 'Tutor demand balance'],
+      ['October', 'Community Outreach', 78, 73, 80, 78, 85, 'Event capacity planning'],
+
+      ['November', 'Mentorship', 107, 86, 89, 88, 94, 'Low issue volume'],
+      ['November', 'College Readiness', 118, 89, 91, 90, 95, 'Low issue volume'],
+      ['November', 'Career Workshops', 91, 82, 86, 84, 91, 'Workshop attendance variation'],
+      ['November', 'Tutoring', 126, 83, 87, 85, 92, 'Tutor demand balance'],
+      ['November', 'Community Outreach', 87, 79, 84, 83, 90, 'Volunteer shift planning'],
+
+      ['December', 'Mentorship', 115, 91, 92, 91, 96, 'Low issue volume'],
+      ['December', 'College Readiness', 127, 93, 94, 92, 97, 'Low issue volume'],
+      ['December', 'Career Workshops', 98, 86, 89, 88, 94, 'Follow up survey response'],
+      ['December', 'Tutoring', 135, 88, 90, 89, 95, 'Peak exam demand'],
+      ['December', 'Community Outreach', 94, 84, 88, 87, 93, 'Partner response timing']
+    ].map(row => {
+      const [month, program, studentsSupported, completionRate, attendanceRate, coordinationScore, reportingAccuracy, constraint] = row;
+      return {
+        month,
+        program,
+        owner: owners[program],
+        studentsSupported,
+        completionRate,
+        attendanceRate,
+        coordinationScore,
+        reportingAccuracy,
+        constraint,
+        status: assignStatus(completionRate, reportingAccuracy, coordinationScore)
+      };
+    });
+
+    const constraintScores = {
+      'Mentorship': [64, 54, 42, 31, 24],
+      'College Readiness': [58, 49, 39, 28, 20],
+      'Career Workshops': [72, 63, 51, 43, 35],
+      'Tutoring': [68, 59, 52, 45, 37],
+      'Community Outreach': [76, 65, 53, 46, 39]
+    };
+
+    function assignStatus(completion, accuracy, coordination) {
+      const avg = (completion + accuracy + coordination) / 3;
+      if (avg >= 88) return 'Good';
+      if (avg >= 78) return 'Watch';
+      return 'Risk';
+    }
+
+    function getFilteredRecords(baseRecords = records) {
+      const program = document.getElementById('programFilter').value;
+      const month = document.getElementById('monthFilter').value;
+      return baseRecords.filter(row => {
+        const programMatch = program === 'All' || row.program === program;
+        const monthMatch = month === 'All' || row.month === month;
+        return programMatch && monthMatch;
+      });
+    }
+
+    function numberFormat(value) {
+      return new Intl.NumberFormat('en-US').format(Math.round(value));
+    }
+
+    function average(rows, field) {
+      if (!rows.length) return 0;
+      return rows.reduce((sum, row) => sum + row[field], 0) / rows.length;
+    }
+
+    function animateValue(id, end, suffix = '') {
+      const el = document.getElementById(id);
+      let current = 0;
+      const steps = 35;
+      const increment = end / steps;
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= end) {
+          current = end;
+          clearInterval(timer);
+        }
+        el.textContent = numberFormat(current) + suffix;
+      }, 18);
+    }
+
+    function updateKpis() {
+      const filtered = getFilteredRecords();
+      const students = filtered.reduce((sum, row) => sum + row.studentsSupported, 0);
+      animateValue('kpiStudents', students);
+      animateValue('kpiDashboards', 12);
+      animateValue('kpiCoordination', average(filtered, 'coordinationScore'), '%');
+      animateValue('kpiAccuracy', average(filtered, 'reportingAccuracy'), '%');
+      animateValue('kpiReportingTime', 20, '%');
+    }
+
+    function metricLabel(metric) {
+      return {
+        studentsSupported: 'Students Supported',
+        completionRate: 'Completion Rate',
+        reportingAccuracy: 'Reporting Accuracy',
+        coordinationScore: 'Coordination Score'
+      }[metric];
+    }
+
+    function drawTrendChart() {
+      const canvas = document.getElementById('trendCanvas');
+      const ctx = canvas.getContext('2d');
+      const metric = document.getElementById('metricFilter').value;
+      const selectedProgram = document.getElementById('programFilter').value;
+      const rows = selectedProgram === 'All' ? records : records.filter(row => row.program === selectedProgram);
+      const data = months.map(month => {
+        const monthRows = rows.filter(row => row.month === month);
+        return {
+          month,
+          value: average(monthRows, metric)
+        };
+      });
+
+      const target = metric === 'studentsSupported' ? 105 : 88;
+      const values = data.map(d => d.value);
+      const max = Math.max(...values, target) * 1.18;
+      const min = 0;
+      const pad = { left: 70, right: 35, top: 48, bottom: 60 };
+      const w = canvas.width;
+      const h = canvas.height;
+      const chartW = w - pad.left - pad.right;
+      const chartH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 24px Arial';
+      ctx.fillText(metricLabel(metric), pad.left, 30);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px Arial';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 5; i++) {
+        const y = pad.top + chartH - (i / 5) * chartH;
+        const val = min + (i / 5) * (max - min);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(Math.round(val), pad.left - 12, y + 4);
+      }
+
+      const xFor = index => pad.left + (index / (data.length - 1)) * chartW;
+      const yFor = value => pad.top + chartH - ((value - min) / (max - min)) * chartH;
+
+      const targetY = yFor(target);
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, targetY);
+      ctx.lineTo(w - pad.right, targetY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#86efac';
+      ctx.textAlign = 'left';
+      ctx.fillText('Target', w - pad.right - 52, targetY - 8);
+
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      data.forEach((d, i) => {
+        const x = xFor(i);
+        const y = yFor(d.value);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      data.forEach((d, i) => {
+        const x = xFor(i);
+        const y = yFor(d.value);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(x, y, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 13px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(Math.round(d.value), x, y - 18);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px Arial';
+        ctx.fillText(d.month.slice(0, 3), x, h - 26);
+      });
+    }
+
+    function drawFlowChart() {
+      const canvas = document.getElementById('flowCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const items = [
+        { label: 'Raw Program Data', value: 100, color: '#22c55e' },
+        { label: 'Cleaned KPI Reports', value: 92, color: '#eab308' },
+        { label: 'Leadership Dashboard', value: 84, color: '#84cc16' },
+        { label: 'Sponsor Updates', value: 76, color: '#facc15' },
+        { label: 'Action Plans', value: 68, color: '#fb7185' }
+      ];
+
+      const maxWidth = 780;
+      const centerX = w / 2;
+      const startY = 34;
+      const stepH = 48;
+      const gap = 14;
+
+      ctx.font = 'bold 20px Arial';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText('Reporting Pipeline Funnel', 36, 28);
+
+      items.forEach((item, index) => {
+        const barW = maxWidth * (item.value / 100);
+        const x = centerX - barW / 2;
+        const y = startY + index * (stepH + gap);
+        const gradient = ctx.createLinearGradient(x, y, x + barW, y);
+        gradient.addColorStop(0, item.color);
+        gradient.addColorStop(1, 'rgba(234, 179, 8, 0.38)');
+
+        ctx.fillStyle = gradient;
+        roundRect(ctx, x, y, barW, stepH, 16);
+        ctx.fill();
+
+        ctx.fillStyle = '#020617';
+        ctx.font = 'bold 14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.label, centerX, y + 29);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 13px Arial';
+        ctx.fillText(item.value + '%', x + barW + 12, y + 29);
+      });
+      ctx.textAlign = 'left';
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function renderProgramCards() {
+      const grid = document.getElementById('programGrid');
+      const selectedMonth = document.getElementById('monthFilter').value;
+      const month = selectedMonth === 'All' ? 'December' : selectedMonth;
+      const selectedProgram = document.getElementById('programFilter').value;
+      const shownPrograms = selectedProgram === 'All' ? programs : [selectedProgram];
+
+      grid.innerHTML = shownPrograms.map(program => {
+        const row = records.find(r => r.program === program && r.month === month);
+        const pct = row ? row.completionRate : 0;
+        const circumference = 2 * Math.PI * 38;
+        const offset = circumference - (pct / 100) * circumference;
+        return `
+          <div class="program-card">
+            <div>
+              <h3>${program}</h3>
+              <p>${row.constraint}</p>
+            </div>
+            <div class="progress-ring">
+              <svg width="96" height="96">
+                <circle cx="48" cy="48" r="38" fill="none" stroke="rgba(148, 163, 184, 0.18)" stroke-width="10"></circle>
+                <circle cx="48" cy="48" r="38" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"></circle>
+              </svg>
+              <div class="ring-center">${pct}%</div>
+            </div>
+            <div>
+              <span class="pill ${row.status.toLowerCase()}">${row.status}</span>
+              <div class="bar-mini"><span style="width:${row.reportingAccuracy}%"></span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHeatmap() {
+      const container = document.getElementById('heatmap');
+      const selectedProgram = document.getElementById('programFilter').value;
+      const rowPrograms = selectedProgram === 'All' ? programs : [selectedProgram];
+      const heads = ['Program', ...months];
+
+      let html = heads.map((head, idx) => `<div class="heat-head ${idx === 0 ? 'blank' : ''}">${head}</div>`).join('');
+      rowPrograms.forEach(program => {
+        html += `<div class="heat-label">${program}</div>`;
+        months.forEach((month, i) => {
+          const value = constraintScores[program][i];
+          const color = heatColor(value);
+          html += `<div class="heat-cell" title="${program} ${month}: ${value}" style="background:${color}">${value}</div>`;
+        });
+      });
+      container.innerHTML = html;
+    }
+
+    function heatColor(value) {
+      if (value >= 70) return '#fb7185';
+      if (value >= 55) return '#facc15';
+      if (value >= 40) return '#fde68a';
+      return '#86efac';
+    }
+
+    function renderTable() {
+      const search = document.getElementById('searchBox').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const rows = getFilteredRecords().filter(row => {
+        const text = `${row.month} ${row.program} ${row.owner} ${row.constraint} ${row.status}`.toLowerCase();
+        const matchesSearch = text.includes(search);
+        const matchesStatus = status === 'All' || row.status === status;
+        return matchesSearch && matchesStatus;
+      });
+
+      document.getElementById('kpiTable').innerHTML = rows.map(row => `
+        <tr>
+          <td>${row.month}</td>
+          <td>${row.program}</td>
+          <td>${row.owner}</td>
+          <td>${row.studentsSupported}</td>
+          <td>${row.completionRate}%</td>
+          <td>${row.attendanceRate}%</td>
+          <td>${row.reportingAccuracy}%</td>
+          <td>${row.constraint}</td>
+          <td><span class="pill ${row.status.toLowerCase()}">${row.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInsights() {
+      const rows = getFilteredRecords();
+      const best = [...rows].sort((a, b) => b.completionRate - a.completionRate)[0];
+      const weakest = [...rows].sort((a, b) => a.coordinationScore - b.coordinationScore)[0];
+      const totalStudents = rows.reduce((sum, row) => sum + row.studentsSupported, 0);
+      const avgAccuracy = average(rows, 'reportingAccuracy');
+
+      document.getElementById('insightStack').innerHTML = `
+        <div class="insight-card">
+          <strong>Performance Summary</strong>
+          <p>The selected view covers ${numberFormat(totalStudents)} student support touchpoints with an average reporting accuracy of ${Math.round(avgAccuracy)}%.</p>
+        </div>
+        <div class="insight-card">
+          <strong>Strongest Program Signal</strong>
+          <p>${best.program} shows the strongest completion rate in the current filter, which makes it a useful reference point for other workstreams.</p>
+        </div>
+        <div class="insight-card">
+          <strong>Operational Constraint</strong>
+          <p>${weakest.program} has the lowest coordination score in the selected view, mainly tied to ${weakest.constraint.toLowerCase()}.</p>
+        </div>
+        <div class="insight-card">
+          <strong>Recommended Action</strong>
+          <p>Standardize weekly update templates, review capacity by program, and use the dashboard to flag follow up needs before they become delays.</p>
+        </div>
+      `;
+    }
+
+    function refreshDashboard() {
+      updateKpis();
+      drawTrendChart();
+      drawFlowChart();
+      renderProgramCards();
+      renderHeatmap();
+      renderTable();
+      renderInsights();
+    }
+
+    function resetFilters() {
+      document.getElementById('programFilter').value = 'All';
+      document.getElementById('monthFilter').value = 'All';
+      document.getElementById('metricFilter').value = 'studentsSupported';
+      document.getElementById('statusFilter').value = 'All';
+      document.getElementById('searchBox').value = '';
+      refreshDashboard();
+    }
+
+    function downloadReport() {
+      const rows = getFilteredRecords();
+      const headers = ['Month', 'Program', 'Owner', 'Students Supported', 'Completion Rate', 'Attendance Rate', 'Coordination Score', 'Reporting Accuracy', 'Constraint', 'Status'];
+      const csvRows = rows.map(row => [
+        row.month,
+        row.program,
+        row.owner,
+        row.studentsSupported,
+        row.completionRate,
+        row.attendanceRate,
+        row.coordinationScore,
+        row.reportingAccuracy,
+        row.constraint,
+        row.status
+      ]);
+      const csv = [headers, ...csvRows]
+        .map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'youth_spark_kpi_report.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    document.addEventListener('DOMContentLoaded', refreshDashboard);
+  </script>
+</body>
+</html>
